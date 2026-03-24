@@ -146,6 +146,10 @@ def select_shallow_thinking_agent(provider) -> str:
             ("GPT-5.4 - Latest frontier, 1M context", "gpt-5.4"),
             ("GPT-4.1 - Smartest non-reasoning model", "gpt-4.1"),
         ],
+        "deepseek": [
+            ("DeepSeek Chat - General-purpose, lower latency", "deepseek-chat"),
+            ("DeepSeek Reasoner - Better multi-step reasoning", "deepseek-reasoner"),
+        ],
         "anthropic": [
             ("Claude Sonnet 4.6 - Best speed and intelligence balance", "claude-sonnet-4-6"),
             ("Claude Haiku 4.5 - Fast, near-instant responses", "claude-haiku-4-5"),
@@ -170,6 +174,10 @@ def select_shallow_thinking_agent(provider) -> str:
             ("Qwen3:latest (8B, local)", "qwen3:latest"),
             ("GPT-OSS:latest (20B, local)", "gpt-oss:latest"),
             ("GLM-4.7-Flash:latest (30B, local)", "glm-4.7-flash:latest"),
+        ],
+        "mimo": [
+            ("MiMo V2 Flash - Faster and cheaper", "mimo-v2-flash"),
+            ("MiMo V2 Pro - Stronger agent reasoning", "mimo-v2-pro"),
         ],
     }
 
@@ -211,6 +219,10 @@ def select_deep_thinking_agent(provider) -> str:
             ("GPT-5 Mini - Balanced speed, cost, and capability", "gpt-5-mini"),
             ("GPT-5.4 Pro - Most capable, expensive ($30/$180 per 1M tokens)", "gpt-5.4-pro"),
         ],
+        "deepseek": [
+            ("DeepSeek Reasoner - Best for deep reasoning", "deepseek-reasoner"),
+            ("DeepSeek Chat - General-purpose V3.2 chat model", "deepseek-chat"),
+        ],
         "anthropic": [
             ("Claude Opus 4.6 - Most intelligent, agents and coding", "claude-opus-4-6"),
             ("Claude Opus 4.5 - Premium, max intelligence", "claude-opus-4-5"),
@@ -238,6 +250,10 @@ def select_deep_thinking_agent(provider) -> str:
             ("GPT-OSS:latest (20B, local)", "gpt-oss:latest"),
             ("Qwen3:latest (8B, local)", "qwen3:latest"),
         ],
+        "mimo": [
+            ("MiMo V2 Pro - Flagship Xiaomi MiMo model", "mimo-v2-pro"),
+            ("MiMo V2 Flash - Lower latency and lower cost", "mimo-v2-flash"),
+        ],
     }
 
     choice = questionary.select(
@@ -263,22 +279,23 @@ def select_deep_thinking_agent(provider) -> str:
     return choice
 
 def select_llm_provider() -> tuple[str, str]:
-    """Select the OpenAI api url using interactive selection."""
-    # Define OpenAI api options with their corresponding endpoints
+    """Select the LLM provider and its default base URL."""
     BASE_URLS = [
-        ("OpenAI", "https://api.openai.com/v1"),
-        ("Google", "https://generativelanguage.googleapis.com/v1"),
-        ("Anthropic", "https://api.anthropic.com/"),
-        ("xAI", "https://api.x.ai/v1"),
-        ("Openrouter", "https://openrouter.ai/api/v1"),
-        ("Ollama", "http://localhost:11434/v1"),
+        ("OpenAI", "openai", "https://api.openai.com/v1"),
+        ("DeepSeek", "deepseek", "https://api.deepseek.com/v1"),
+        ("Google", "google", "https://generativelanguage.googleapis.com/v1"),
+        ("Anthropic", "anthropic", "https://api.anthropic.com/"),
+        ("xAI", "xai", "https://api.x.ai/v1"),
+        ("OpenRouter", "openrouter", "https://openrouter.ai/api/v1"),
+        ("Ollama", "ollama", "http://localhost:11434/v1"),
+        ("MiMo", "mimo", "https://api.xiaomimimo.com/v1"),
     ]
     
     choice = questionary.select(
         "Select your LLM Provider:",
         choices=[
-            questionary.Choice(display, value=(display, value))
-            for display, value in BASE_URLS
+            questionary.Choice(display, value=(provider, value, display))
+            for display, provider, value in BASE_URLS
         ],
         instruction="\n- Use arrow keys to navigate\n- Press Enter to select",
         style=questionary.Style(
@@ -291,13 +308,13 @@ def select_llm_provider() -> tuple[str, str]:
     ).ask()
     
     if choice is None:
-        console.print("\n[red]no OpenAI backend selected. Exiting...[/red]")
+        console.print("\n[red]No LLM provider selected. Exiting...[/red]")
         exit(1)
     
-    display_name, url = choice
+    provider, url, display_name = choice
     print(f"You selected: {display_name}\tURL: {url}")
 
-    return display_name, url
+    return provider, url
 
 
 def ask_openai_reasoning_effort() -> str:

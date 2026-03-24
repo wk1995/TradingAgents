@@ -15,7 +15,7 @@ def create_llm_client(
     """Create an LLM client for the specified provider.
 
     Args:
-        provider: LLM provider (openai, anthropic, google, xai, ollama, openrouter)
+        provider: LLM provider (openai, deepseek, anthropic, google, xai, openrouter, ollama, mimo)
         model: Model name/identifier
         base_url: Optional base URL for API endpoint
         **kwargs: Additional provider-specific arguments
@@ -33,8 +33,14 @@ def create_llm_client(
         ValueError: If provider is not supported
     """
     provider_lower = provider.lower()
+    provider_aliases = {
+        "xiaomi": "mimo",
+        "xiaomi_mimo": "mimo",
+        "xiaomi-mimo": "mimo",
+    }
+    provider_lower = provider_aliases.get(provider_lower, provider_lower)
 
-    if provider_lower in ("openai", "ollama", "openrouter"):
+    if provider_lower in ("openai", "deepseek", "ollama", "openrouter", "mimo"):
         return OpenAIClient(model, base_url, provider=provider_lower, **kwargs)
 
     if provider_lower == "xai":

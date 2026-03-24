@@ -19,6 +19,11 @@ VALID_MODELS = {
         "gpt-4.1-mini",
         "gpt-4.1-nano",
     ],
+    "deepseek": [
+        # DeepSeek-V3.2 chat endpoints
+        "deepseek-chat",
+        "deepseek-reasoner",
+    ],
     "anthropic": [
         # Claude 4.6 series (latest)
         "claude-opus-4-6",
@@ -47,6 +52,12 @@ VALID_MODELS = {
         "grok-4-0709",
         "grok-4-fast-reasoning",
         "grok-4-fast-non-reasoning",
+    ],
+    "mimo": [
+        # Xiaomi MiMo text-capable chat models
+        "mimo-v2-pro",
+        "mimo-v2-omni",
+        "mimo-v2-flash",
     ],
 }
 
